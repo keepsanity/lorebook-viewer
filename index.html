@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lorebook Viewer</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Lorebook Viewer</h1>
+            <p>실리태번 로어북을 편하게 보고 편집하기 위한 도구입니당</p>
+        </div>
+
+        <div class="upload-section" id="uploadSection">
+            <div class="upload-area" id="uploadArea">
+                <div class="upload-icon">📚</div>
+                <div class="upload-text">로어북 파일을 클릭하여 업로드</div>
+                <div class="upload-subtext">JSON 파일 (worlds 폴더 안의 파일)</div>
+            </div>
+            <input type="file" id="fileInput" accept=".json,application/json">
+        </div>
+
+        <div class="error-message" id="errorMessage"></div>
+
+        <div class="content-section" id="contentSection">
+            <div class="lorebook-info">
+                <div class="lorebook-name" id="lorebookName"></div>
+                <div class="lorebook-stats" id="lorebookStats"></div>
+            </div>
+
+            <div class="toolbar">
+                <input type="text" class="search-input" id="searchInput" placeholder="🔍 제목 / 키워드 / 내용 검색...">
+                <div class="filter-group" id="filterGroup">
+                    <button class="filter-chip active" data-filter="all">전체</button>
+                    <button class="filter-chip" data-filter="constant"><span class="dot dot-blue"></span>상시 (파란불)</button>
+                    <button class="filter-chip" data-filter="selective"><span class="dot dot-green"></span>선택 (초록불)</button>
+                    <button class="filter-chip" data-filter="vectorized"><span class="dot dot-link"></span>벡터</button>
+                    <button class="filter-chip" data-filter="disabled"><span class="dot dot-off"></span>비활성</button>
+                </div>
+                <div class="action-group">
+                    <button class="btn btn-primary" id="addEntryBtn">＋ 새 항목</button>
+                    <button class="btn btn-success" id="saveBtn">💾 새 로어북으로 저장</button>
+                    <button class="btn btn-ghost" id="resetBtn">↺ 초기화</button>
+                </div>
+            </div>
+
+            <div class="entry-list" id="entryList"></div>
+        </div>
+    </div>
+
+    <!-- Edit Modal -->
+    <div class="modal" id="editModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>로어북 항목 편집</h3>
+                <button class="modal-close" id="editClose">✕</button>
+            </div>
+            <div class="modal-body">
+                <div class="field-row">
+                    <label>제목 (comment)</label>
+                    <input type="text" id="editComment">
+                </div>
+
+                <div class="field-row">
+                    <label>주 키워드 (쉼표로 구분)</label>
+                    <input type="text" id="editKey">
+                </div>
+
+                <div class="field-row">
+                    <label>보조 키워드 (쉼표로 구분)</label>
+                    <input type="text" id="editKeySecondary">
+                </div>
+
+                <div class="field-row">
+                    <label>내용 (content)</label>
+                    <textarea id="editContent" rows="12"></textarea>
+                </div>
+
+                <div class="field-grid">
+                    <div class="field-row">
+                        <label>상태</label>
+                        <select id="editStatus">
+                            <option value="selective">🟢 선택 (선택적, 키워드 매칭)</option>
+                            <option value="constant">🔵 상시 (항상 활성화)</option>
+                            <option value="vectorized">🔗 벡터 (벡터 매칭)</option>
+                        </select>
+                    </div>
+                    <div class="field-row">
+                        <label>비활성화</label>
+                        <label class="toggle"><input type="checkbox" id="editDisable"><span>이 항목 끄기</span></label>
+                    </div>
+                    <div class="field-row">
+                        <label>위치 (position)</label>
+                        <select id="editPosition">
+                            <option value="0">Before Char Defs ↑</option>
+                            <option value="1">After Char Defs ↓</option>
+                            <option value="2">Top of AN ↑</option>
+                            <option value="3">Bottom of AN ↓</option>
+                            <option value="4">At Depth</option>
+                            <option value="5">Before Example Messages</option>
+                            <option value="6">After Example Messages</option>
+                        </select>
+                    </div>
+                    <div class="field-row">
+                        <label>Depth</label>
+                        <input type="number" id="editDepth" min="0">
+                    </div>
+                    <div class="field-row">
+                        <label>Order</label>
+                        <input type="number" id="editOrder">
+                    </div>
+                    <div class="field-row">
+                        <label>확률 (probability %)</label>
+                        <input type="number" id="editProbability" min="0" max="100">
+                    </div>
+                    <div class="field-row">
+                        <label>선택 로직 (selectiveLogic)</label>
+                        <select id="editSelectiveLogic">
+                            <option value="0">AND ANY</option>
+                            <option value="1">NOT ALL</option>
+                            <option value="2">NOT ANY</option>
+                            <option value="3">AND ALL</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="field-section">
+                    <h4>재귀 설정</h4>
+                    <label class="toggle"><input type="checkbox" id="editExcludeRecursion"><span>excludeRecursion (재귀 스캔에서 제외)</span></label>
+                    <label class="toggle"><input type="checkbox" id="editPreventRecursion"><span>preventRecursion (다른 항목 재귀 방지)</span></label>
+                    <label class="toggle"><input type="checkbox" id="editDelayUntilRecursion"><span>delayUntilRecursion (재귀 시까지 지연)</span></label>
+                </div>
+
+                <div class="modal-actions">
+                    <button class="btn btn-ghost" id="editCancel">취소</button>
+                    <button class="btn btn-danger" id="editDelete">🗑 삭제</button>
+                    <button class="btn btn-primary" id="editSave">저장</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div class="toast" id="toast"></div>
+
+    <script src="script.js"></script>
+</body>
+</html>
