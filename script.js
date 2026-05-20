@@ -240,26 +240,29 @@
             : '';
 
         return `
-        <div class="entry-card ${entry.disable ? 'disabled' : ''}" data-key="${escapeHtml(mapKey)}">
-            <div class="entry-head">
+        <div class="entry-card collapsed ${entry.disable ? 'disabled' : ''}" data-key="${escapeHtml(mapKey)}">
+            <div class="entry-head" data-toggle>
+                <span class="entry-chevron">▶</span>
                 <span class="status-dot ${dotCls}"></span>
                 <span class="entry-title">${escapeHtml(title)}</span>
                 <span class="entry-uid">uid ${entry.uid ?? mapKey}</span>
                 <div class="badges">${badges.join('')}</div>
             </div>
-            <div class="entry-meta">${meta.map((m) => `<span>${escapeHtml(m)}</span>`).join('')}</div>
-            <div class="entry-keys">
-                <span class="entry-keys-label">주 키워드:</span>${keyHtml}
-                ${sec.length ? `<br><span class="entry-keys-label">보조:</span>${secHtml}` : ''}
-            </div>
-            <div class="entry-content">${escapeHtml(content)}</div>
-            <div class="entry-actions">
-                <button class="action-btn" data-copy="title">📋 제목</button>
-                <button class="action-btn" data-copy="keys">📋 키워드</button>
-                <button class="action-btn" data-copy="content">📋 내용</button>
-                <button class="action-btn" data-copy="all">📋 전체</button>
-                <button class="action-btn" data-edit>✏️ 편집</button>
-                <button class="action-btn" data-duplicate>🧬 복제</button>
+            <div class="entry-body">
+                <div class="entry-meta">${meta.map((m) => `<span>${escapeHtml(m)}</span>`).join('')}</div>
+                <div class="entry-keys">
+                    <span class="entry-keys-label">주 키워드:</span>${keyHtml}
+                    ${sec.length ? `<br><span class="entry-keys-label">보조:</span>${secHtml}` : ''}
+                </div>
+                <div class="entry-content">${escapeHtml(content)}</div>
+                <div class="entry-actions">
+                    <button class="action-btn" data-copy="title">📋 제목</button>
+                    <button class="action-btn" data-copy="keys">📋 키워드</button>
+                    <button class="action-btn" data-copy="content">📋 내용</button>
+                    <button class="action-btn" data-copy="all">📋 전체</button>
+                    <button class="action-btn" data-edit>✏️ 편집</button>
+                    <button class="action-btn" data-duplicate>🧬 복제</button>
+                </div>
             </div>
         </div>`;
     }
@@ -269,6 +272,9 @@
             const key = card.dataset.key;
             const entry = lorebook.entries[key];
             if (!entry) return;
+
+            const head = card.querySelector('[data-toggle]');
+            if (head) head.addEventListener('click', () => card.classList.toggle('collapsed'));
 
             card.querySelectorAll('[data-copy]').forEach((btn) => {
                 btn.addEventListener('click', () => {
@@ -319,6 +325,12 @@
         $('saveBtn').addEventListener('click', saveAsNew);
         $('resetBtn').addEventListener('click', resetLorebook);
         $('addEntryBtn').addEventListener('click', () => openEdit(null));
+        $('expandAllBtn').addEventListener('click', () => {
+            document.querySelectorAll('.entry-card').forEach((c) => c.classList.remove('collapsed'));
+        });
+        $('collapseAllBtn').addEventListener('click', () => {
+            document.querySelectorAll('.entry-card').forEach((c) => c.classList.add('collapsed'));
+        });
     }
 
     // ---------- Edit modal ----------

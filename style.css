@@ -231,6 +231,40 @@ input[type="file"] { display: none; }
     gap: 8px;
     flex-wrap: wrap;
     margin-bottom: 8px;
+    cursor: pointer;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.entry-chevron {
+    display: inline-block;
+    font-size: 0.75em;
+    color: #d63384;
+    width: 14px;
+    text-align: center;
+    transition: transform 0.18s ease;
+    flex-shrink: 0;
+}
+
+.entry-card:not(.collapsed) .entry-chevron {
+    transform: rotate(90deg);
+}
+
+.entry-body {
+    overflow: hidden;
+}
+
+.entry-card.collapsed .entry-body {
+    display: none;
+}
+
+.entry-card.collapsed {
+    padding-top: 12px;
+    padding-bottom: 12px;
+}
+
+.entry-card.collapsed .entry-head {
+    margin-bottom: 0;
 }
 
 .status-dot {
